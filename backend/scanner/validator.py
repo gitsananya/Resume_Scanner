@@ -1,9 +1,7 @@
 from urllib.parse import urlsplit, urlunsplit
 
-def validate_link(raw_str: str) -> tuple[bool, str, str] :
-
-    # (is_vaild, category(http, mail, invalid), reason)
-
+def validate_link(raw_str: str) -> tuple[bool, str, str]:
+    """Validate a raw URL string and return (is_valid, category, reason)."""
     if not raw_str or not isinstance(raw_str, str):
         return False, "invalid", "empty or non-string URL"
 
@@ -15,7 +13,7 @@ def validate_link(raw_str: str) -> tuple[bool, str, str] :
         return False, "invalid", "URL contains whitespace"
 
     try:
-        parsed = urlsplit(raw_str)
+        parsed = urlsplit(cleaned_str)
         _ = parsed.port
     except ValueError as err:
         return False, "invalid", f"malformed URL: {err}"
@@ -33,7 +31,7 @@ def validate_link(raw_str: str) -> tuple[bool, str, str] :
         return True, "mail", "valid mailto link"
 
     if scheme in ("http", "https"):
-        if parsed.username or parsed.password:
+        if "@" in parsed.netloc:
             return False, "invalid", "embedded credentials are not allowed"
 
         hostname = parsed.hostname
@@ -49,7 +47,7 @@ def validate_link(raw_str: str) -> tuple[bool, str, str] :
     if not scheme:
         return False, "invalid", "missing URL scheme"
 
-    return False, "invalid", f"unsupported scheme : {scheme}"
+    return False, "invalid", f"unsupported scheme: {scheme}"
 
 
 def normalize_link(raw_url: str) -> str:
@@ -101,3 +99,4 @@ def process_extracted_links(records: list[dict]) -> dict:
     }
 
 
+print(validate_link("https://@example.com"))
